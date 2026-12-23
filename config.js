@@ -1,1 +1,1 @@
-window.PAY_URL = 'https://best-pay.что-то.workers.dev';
+window.PAY_URL = 'https://best-game.kanaltop4ika.workers.dev';
