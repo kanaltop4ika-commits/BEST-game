@@ -61,4 +61,54 @@ function gold(){const b=document.createElement('div');b.id='gold';b.textContent=
 setTimeout(gold,20000);
 setInterval(()=>{if(Date.now()-last>600)combo=0;g.en=Math.min(max(),g.en+.75);g.money+=ps()/4;hud();save()},250);
 scene();hud();if(msg)say(msg);
-</script></body></html>
+</script><script id="v3">
+g.hero=g.hero||0;g.tk=g.tk||0;g.free=g.free||0;
+const HERO=['Первый герой','Виктор Дудка'],HP=3e8,BASE=LM.slice();
+const boost=()=>BASE.forEach((v,i)=>LM[i]=v*2**g.hero);boost();
+Object.assign(N,{r:'🎰 Рулетка',p:'👤 Герои',top:'🏆 Топ'});
+$('nav').innerHTML=Object.entries(N).map(([k,v])=>`<button onclick="open_('${k}')">${v}</button>`).join('');
+$('nav').style.gridTemplateColumns='repeat(4,1fr)';
+$('stage').insertAdjacentHTML('beforeend','<button style="position:absolute;left:6px;bottom:6px" onclick="joint()">🌿 1 ⭐</button><button id="mus" style="position:absolute;right:6px;bottom:6px" onclick="music()">🔇</button><div id="tag" style="position:absolute;top:4px;left:0;right:0;text-align:center;text-shadow:0 2px #000;pointer-events:none"></div>');
+const ticket=()=>`<svg viewBox="0 0 32 18" width="96" shape-rendering="crispEdges"><path fill="#ffd23f" stroke="#000" d="M1 1H31V6H29V12H31V17H1V12H3V6H1Z"/><path fill="#1b5e3a" d="M10 6H22V12H10ZM14 4H18V14H14Z"/><path fill="#fff" d="M15 8H17V10H15Z"/></svg>`;
+const scene0=scene;scene=()=>{scene0();$('svg').style.filter=g.hero?'hue-rotate(140deg)':'';$('tag').textContent=HERO[g.hero]+(g.hero?' (облик временный)':'')};
+let smoking=0;
+function smoke(){const l=L[g.l],[a,b]=l.c,x=(a[0]+b[0])/2+8,y=(a[1]+b[1])/2-([325,423,170][g.l]||185),k=(b[0]-a[0])/224;
+let s=`<g id="jt" transform="translate(${x} ${y}) scale(${k})"><path d="M0 0L66 20L62 34L0 9Z" fill="#f5efdc" stroke="#000" stroke-width="4"/><circle cx="66" cy="28" r="10" fill="#ff5a1f"><animate attributeName="r" values="7;13;7" dur="1.6s" repeatCount="indefinite"/></circle>`;
+for(let i=0;i<8;i++)s+=`<rect width="24" height="24" fill="#ddd" opacity="0"><animate attributeName="x" values="60;${20+i*22}" dur="2.4s" begin="indefinite" repeatCount="4"/><animate attributeName="y" values="10;-190" dur="2.4s" begin="indefinite" repeatCount="4"/><animate attributeName="opacity" values="0;.8;0" dur="2.4s" begin="indefinite" repeatCount="4"/></rect>`;
+$('svg').insertAdjacentHTML('beforeend',s+'</g>');
+document.querySelectorAll('#jt animate[begin]').forEach((e,i)=>e.beginElementAt(Math.floor(i/3)*.3));
+smoking=1;setTimeout(()=>{$('jt')&&$('jt').remove();smoking=0},11000)}
+async function buy(stars,ok){if(!tg||!window.PAY_URL)return say('Открой игру через бота');
+try{const {link}=await(await fetch(window.PAY_URL+'/invoice?stars='+stars)).json();tg.openInvoice(link,s=>{if(s=='paid')ok()})}catch(e){say('Оплата не открылась')}}
+function joint(){if(!smoking)buy(1,smoke)}
+let ac,timer,n=0;
+function music(){if(timer){clearInterval(timer);timer=0;$('mus').textContent='🔇';return}
+ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();$('mus').textContent='🎵';
+const seq=[220,0,330,262,0,392,330,0,196,0,294,247,0,392,294,0];
+timer=setInterval(()=>{const f=seq[n++%16];if(!f||document.hidden)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.05,t);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.6)},320)}
+const PR=[['Монеты x1',40],['Монеты x3',15],['Полная энергия',25],['Монеты x10',5],['Билет',2],['Пусто',13]];
+const cost=()=>Math.max(1000,Math.round(g.money*.1));
+function spin(free){if(free){if(Date.now()<g.free)return;g.free=Date.now()+144e5}else{const c=cost();if(g.money<c)return say('Не хватает монет');g.money-=c}
+let r=Math.random()*100,i=0;while(r>=PR[i][1])r-=PR[i++][1];
+let base=Math.max(1000,free?g.money*.1:cost()),t=PR[i][0];
+if(i==0||i==1||i==3){const w=Math.round(base*[1,3,0,10][i]);g.money+=w;t='Выигрыш: '+f(w)}
+if(i==2){g.en=max();}
+if(i==4){if(g.tk<2){g.tk++;t='Билет! '+g.tk+'/2'}else{g.money+=base*10;t='Билеты уже есть: +'+f(base*10)}}
+g.spin=t;done()}
+function reborn(){if(g.hero>=HERO.length-1||g.money<HP)return;Object.assign(g,{hero:g.hero+1,money:0,d:0,l:0,own:0,h:[0,0,0,0,0],cap:0,en:500,t:0,gold:0,done:[]});boost();done()}
+let top_='Загрузка…',sent=0;
+const best=()=>Math.floor(g.hero*HP+g.money);
+async function loadTop(){if(!tg||!tg.initData){top_='Открой игру через бота';return shop()}
+if(Date.now()-sent<6e4)return;sent=Date.now();
+try{const r=await(await fetch(window.PAY_URL+'/top',{method:'POST',body:JSON.stringify({init:tg.initData,score:best()})})).json();
+top_=r.top.map((p,i)=>`<div class="row">${i+1}. <span>${p.n.replace(/[<>&"]/g,'')}</span>${f(p.s)}</div>`).join('')||'Пока пусто'}catch(e){top_='Топ пока не подключён';sent=0}
+if(tab=='top')shop()}
+const shop0=shop;shop=()=>{if(!['r','p','top'].includes(tab))return shop0();
+let h=`<button onclick="close_()">Закрыть</button> ${N[tab]}`;
+if(tab=='r')h+=row('',g.spin||'Крути!',Date.now()<g.free?'Через '+Math.ceil((g.free-Date.now())/36e5)+' ч':'Бесплатно','spin(1)',0,Date.now()<g.free)+row('',`Ещё раз за ${f(cost())} монет`,'Крутить','spin(0)')+PR.map(p=>`<div>${p[0]}: ${p[1]}%</div>`).join('')+`<p>Твои билеты: ${g.tk}/2</p>`+ticket().repeat(g.tk);
+if(tab=='p')h+=HERO.map((x,i)=>row('',x+(i?'<br>всё с начала, доход x2':''),i<g.hero?'Пройден':i==g.hero?'Играешь':f(HP),'reborn()',i==g.hero+1&&HP,i!=g.hero+1)).join('');
+if(tab=='top'){h+=top_;loadTop()}
+$('shop').innerHTML=h;hud()};
+scene();hud();
+</script>
+</body></html>
